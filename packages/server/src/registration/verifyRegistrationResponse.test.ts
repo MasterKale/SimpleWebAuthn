@@ -143,6 +143,191 @@ Deno.test('should verify None attestation', async () => {
   );
 });
 
+Deno.test('should verify when crossOrigin is true, topOrigin is missing, and expectedTopOrigin is not specified (Safari workaround)', async () => {
+  const mockDecodeClientData = stub(
+    _decodeClientDataJSONInternals,
+    'stubThis',
+    returnsNext([
+      {
+        type: 'webauthn.create',
+        origin: 'https://dev.dontneeda.pw',
+        challenge: attestationNoneChallenge,
+        crossOrigin: true,
+      },
+    ]),
+  );
+
+  try {
+    const verification = await verifyRegistrationResponse({
+      response: attestationNone,
+      expectedChallenge: attestationNoneChallenge,
+      expectedOrigin: 'https://dev.dontneeda.pw',
+      expectedRPID: 'dev.dontneeda.pw',
+    });
+
+    assertEquals(verification.verified, true);
+  } finally {
+    mockDecodeClientData.restore();
+  }
+});
+
+Deno.test('should verify when crossOrigin is true and topOrigin matches expectedTopOrigin (string)', async () => {
+  const mockDecodeClientData = stub(
+    _decodeClientDataJSONInternals,
+    'stubThis',
+    returnsNext([
+      {
+        type: 'webauthn.create',
+        origin: 'https://dev.dontneeda.pw',
+        challenge: attestationNoneChallenge,
+        crossOrigin: true,
+        topOrigin: 'https://top.origin.com',
+      },
+    ]),
+  );
+
+  try {
+    const verification = await verifyRegistrationResponse({
+      response: attestationNone,
+      expectedChallenge: attestationNoneChallenge,
+      expectedOrigin: 'https://dev.dontneeda.pw',
+      expectedRPID: 'dev.dontneeda.pw',
+      expectedTopOrigin: 'https://top.origin.com',
+    });
+
+    assertEquals(verification.verified, true);
+  } finally {
+    mockDecodeClientData.restore();
+  }
+});
+
+Deno.test('should verify when crossOrigin is true and topOrigin is in expectedTopOrigin (array)', async () => {
+  const mockDecodeClientData = stub(
+    _decodeClientDataJSONInternals,
+    'stubThis',
+    returnsNext([
+      {
+        type: 'webauthn.create',
+        origin: 'https://dev.dontneeda.pw',
+        challenge: attestationNoneChallenge,
+        crossOrigin: true,
+        topOrigin: 'https://top.origin.com',
+      },
+    ]),
+  );
+
+  try {
+    const verification = await verifyRegistrationResponse({
+      response: attestationNone,
+      expectedChallenge: attestationNoneChallenge,
+      expectedOrigin: 'https://dev.dontneeda.pw',
+      expectedRPID: 'dev.dontneeda.pw',
+      expectedTopOrigin: ['https://other.com', 'https://top.origin.com'],
+    });
+
+    assertEquals(verification.verified, true);
+  } finally {
+    mockDecodeClientData.restore();
+  }
+});
+
+Deno.test('should throw when crossOrigin is true and topOrigin does not match expectedTopOrigin', async () => {
+  const mockDecodeClientData = stub(
+    _decodeClientDataJSONInternals,
+    'stubThis',
+    returnsNext([
+      {
+        type: 'webauthn.create',
+        origin: 'https://dev.dontneeda.pw',
+        challenge: attestationNoneChallenge,
+        crossOrigin: true,
+        topOrigin: 'https://evil.test',
+      },
+    ]),
+  );
+
+  try {
+    await assertRejects(
+      () =>
+        verifyRegistrationResponse({
+          response: attestationNone,
+          expectedChallenge: attestationNoneChallenge,
+          expectedOrigin: 'https://dev.dontneeda.pw',
+          expectedRPID: 'dev.dontneeda.pw',
+          expectedTopOrigin: 'https://top.origin.com',
+        }),
+      Error,
+      'Unexpected cross-origin response top origin of "https://evil.test", expected: https://top.origin.com',
+    );
+  } finally {
+    mockDecodeClientData.restore();
+  }
+});
+
+Deno.test('should throw when crossOrigin is true and topOrigin is set but expectedTopOrigin is not specified', async () => {
+  const mockDecodeClientData = stub(
+    _decodeClientDataJSONInternals,
+    'stubThis',
+    returnsNext([
+      {
+        type: 'webauthn.create',
+        origin: 'https://dev.dontneeda.pw',
+        challenge: attestationNoneChallenge,
+        crossOrigin: true,
+        topOrigin: 'https://top.origin.com',
+      },
+    ]),
+  );
+
+  try {
+    await assertRejects(
+      () =>
+        verifyRegistrationResponse({
+          response: attestationNone,
+          expectedChallenge: attestationNoneChallenge,
+          expectedOrigin: 'https://dev.dontneeda.pw',
+          expectedRPID: 'dev.dontneeda.pw',
+        }),
+      Error,
+      'Detected cross-origin response from top origin of "https://top.origin.com"',
+    );
+  } finally {
+    mockDecodeClientData.restore();
+  }
+});
+
+Deno.test('should throw when topOrigin is set but crossOrigin is false', async () => {
+  const mockDecodeClientData = stub(
+    _decodeClientDataJSONInternals,
+    'stubThis',
+    returnsNext([
+      {
+        type: 'webauthn.create',
+        origin: 'https://dev.dontneeda.pw',
+        challenge: attestationNoneChallenge,
+        crossOrigin: false,
+        topOrigin: 'https://top.origin.com',
+      },
+    ]),
+  );
+
+  try {
+    await assertRejects(
+      () =>
+        verifyRegistrationResponse({
+          response: attestationNone,
+          expectedChallenge: attestationNoneChallenge,
+          expectedOrigin: 'https://dev.dontneeda.pw',
+          expectedRPID: 'dev.dontneeda.pw',
+        }),
+      Error,
+      'within a non-cross-origin response',
+    );
+  } finally {
+    mockDecodeClientData.restore();
+  }
+});
+
 Deno.test('should verify None attestation w/RSA public key', async () => {
   const expectedChallenge = 'pYZ3VX2yb8dS9yplNxJChiXhPGBk8gZzTAyJ2iU5x1k';
   const verification = await verifyRegistrationResponse({
