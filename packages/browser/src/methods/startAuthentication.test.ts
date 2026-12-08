@@ -470,6 +470,27 @@ describe('Method: startAuthentication()', () => {
 
     stubConsoleWarn.restore();
   });
+
+  it('should support modifying .get() options via overrideGetOptions argument', async () => {
+    /**
+     * Testing a new feature to support something like Chromium's pre-spec-finalized support for
+     * "Immediate UI Mode." See https://developer.chrome.com/docs/identity/immediate-ui-mode
+     * for more info.
+     */
+    await startAuthentication({
+      optionsJSON: { challenge: '1T6uHri4OAQ' },
+      overrideGetOptions: (opts) => {
+        // @ts-ignore: specifically testing for the ability to do stuff like this
+        opts.uiMode = 'immediate';
+        return opts;
+      },
+    });
+
+    const args = getSpy.calls.at(0)?.args[0] as CredentialRequestOptions;
+
+    // @ts-ignore: specifically testing for the ability to do stuff like this
+    assertEquals(args.uiMode, 'immediate');
+  });
 });
 
 describe('WebAuthnError', () => {

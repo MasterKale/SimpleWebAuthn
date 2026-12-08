@@ -399,6 +399,27 @@ describe('Method: startRegistration', () => {
 
     stubConsoleWarn.restore();
   });
+
+  it('should support modifying .create() options via overrideCreateOptions argument', async () => {
+    /**
+     * There's not a lot going on with .create() that isn't already supported, but just in case
+     * I'm adding a similar escape hatch to startRegistration() as I added to startAuthentication()
+     * to support Google's Immediate UI passkey feature.
+     */
+    await startRegistration({
+      optionsJSON: goodOpts1,
+      overrideCreateOptions: (opts) => {
+        // @ts-ignore: specifically testing for the ability to do stuff like this
+        opts.foobar = 'foobar';
+        return opts;
+      },
+    });
+
+    const args = createSpy.calls.at(0)?.args[0] as CredentialCreationOptions;
+
+    // @ts-ignore: specifically testing for the ability to do stuff like this
+    assertEquals(args.foobar, 'foobar');
+  });
 });
 
 describe('WebAuthnError', () => {
