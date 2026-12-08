@@ -33,6 +33,7 @@ import { verifyAttestationTPM } from './verifications/tpm/verifyAttestationTPM.t
 import { verifyAttestationAndroidKey } from './verifications/verifyAttestationAndroidKey.ts';
 import { verifyAttestationApple } from './verifications/verifyAttestationApple.ts';
 import { matchExpectedOrigin } from '../helpers/matchExpectedOrigin.ts';
+import { verifyTopOrigin } from '../helpers/verifyTopOrigin.ts';
 
 /**
  * Configurable options when calling `verifyRegistrationResponse()`
@@ -49,6 +50,7 @@ export type VerifyRegistrationResponseOpts = Parameters<typeof verifyRegistratio
  * @param expectedOrigin - Website URL (or array of URLs) that the registration should have occurred on
  * @param expectedRPID - RP ID (or array of IDs) that was specified in the registration options
  * @param expectedType **(Optional)** - The response type expected ('webauthn.create')
+ * @param expectedTopOrigin **(Optional)** - Top-level website URL (or array of URLs) that is allowed to embed the page the registration occurred on, when the registration is cross-origin (e.g. within an iframe)
  * @param requireUserPresence **(Optional)** - Enforce user presence by the authenticator (or skip it during auto registration) Defaults to `true`
  * @param requireUserVerification **(Optional)** - Enforce user verification by the authenticator (via PIN, fingerprint, etc...) Defaults to `true`
  * @param supportedAlgorithmIDs **(Optional)** - Array of numeric COSE algorithm identifiers indicating supported public key algorithms. Import `COSEALG` from \@simplewebauthn/server/helpers for suitable values. Should be the same value that was specified for this same argument when calling `generateRegistrationOptions()`. Defaults to `[COSEALG.EdDSA, COSEALG.ES256, COSEALG.RS256]`
@@ -61,6 +63,7 @@ export async function verifyRegistrationResponse(
     expectedOrigin: string | string[];
     expectedRPID?: string | string[];
     expectedType?: string | string[];
+    expectedTopOrigin?: string | string[];
     requireUserPresence?: boolean;
     requireUserVerification?: boolean;
     supportedAlgorithmIDs?: number[];
@@ -73,6 +76,7 @@ export async function verifyRegistrationResponse(
     expectedOrigin,
     expectedRPID,
     expectedType,
+    expectedTopOrigin,
     requireUserPresence = true,
     requireUserVerification = true,
     supportedAlgorithmIDs = getDefaultSupportedAlgorithmIDs(),
@@ -101,7 +105,7 @@ export async function verifyRegistrationResponse(
     attestationResponse.clientDataJSON,
   );
 
-  const { type, origin, challenge, tokenBinding } = clientDataJSON;
+  const { type, origin, challenge, tokenBinding, crossOrigin, topOrigin } = clientDataJSON;
 
   // Make sure we're handling an registration
   if (Array.isArray(expectedType)) {
@@ -133,6 +137,9 @@ export async function verifyRegistrationResponse(
       `Unexpected registration response challenge "${challenge}", expected "${expectedChallenge}"`,
     );
   }
+
+  // Check that the registration response is within an expected iframe
+  verifyTopOrigin({ crossOrigin, topOrigin, expectedTopOrigin });
 
   // Check that the origin is our site
   matchExpectedOrigin(origin, expectedOrigin);

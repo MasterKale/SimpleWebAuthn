@@ -738,7 +738,7 @@ Deno.test('should throw when crossOrigin is true and topOrigin does not match ex
           credential,
         }),
       Error,
-      'Unexpected cross-origin authentication response top origin of "https://wrong.top.origin.com", expected: https://top.origin.com',
+      'Unexpected cross-origin response top origin of "https://wrong.top.origin.com", expected: https://top.origin.com',
     );
   } finally {
     mockDecodeClientData.restore();
@@ -804,7 +804,7 @@ Deno.test('should throw when crossOrigin is true and topOrigin does not match an
           credential,
         }),
       Error,
-      'Unexpected cross-origin authentication response top origin of "https://wrong.top.origin.com", expected one of: https://top.origin.com, https://other.origin.com',
+      'Unexpected cross-origin response top origin of "https://wrong.top.origin.com", expected one of: https://top.origin.com, https://other.origin.com',
     );
   } finally {
     mockDecodeClientData.restore();
@@ -837,7 +837,7 @@ Deno.test('should throw when crossOrigin is true but expectedTopOrigin is not sp
           credential,
         }),
       Error,
-      'Detected cross-origin authentication response from top origin of "https://top.origin.com", but a value for `expectedTopOrigin` was not specified when calling `verifyAuthenticationResponse()`',
+      'Detected cross-origin response from top origin of "https://top.origin.com", but a value for `expectedTopOrigin` was not specified',
     );
   } finally {
     mockDecodeClientData.restore();
@@ -871,7 +871,7 @@ Deno.test('should throw when topOrigin is set despite crossOrigin being false', 
           requireUserVerification: false,
         }),
       Error,
-      'Unexpected top origin of "https://some.top.origin.com" within a non-cross-origin authentication response. This error should be reported to the browser vendor as a WebAuthn specification violation with a link to https://w3c.github.io/webauthn/#dom-collectedclientdata-toporigin',
+      'Unexpected top origin of "https://some.top.origin.com" within a non-cross-origin response. This error should be reported to the browser vendor as a WebAuthn specification violation with a link to https://w3c.github.io/webauthn/#dom-collectedclientdata-toporigin',
     );
   } finally {
     mockDecodeClientData.restore();
