@@ -1,5 +1,6 @@
 import { isoCBOR } from './iso/index.ts';
 import type { Uint8Array_ } from '../types/index.ts';
+import { SimpleWebAuthnError } from '../errors/index.ts';
 
 /**
  * Convert an AttestationObject buffer to a proper object
@@ -9,9 +10,17 @@ import type { Uint8Array_ } from '../types/index.ts';
 export function decodeAttestationObject(
   attestationObject: Uint8Array_,
 ): AttestationObject {
-  return _decodeAttestationObjectInternals.stubThis(
+  const toReturn = _decodeAttestationObjectInternals.stubThis(
     isoCBOR.decodeFirst<AttestationObject>(attestationObject),
   );
+
+  if (!(toReturn instanceof Map)) {
+    throw new SimpleWebAuthnError({
+      message: 'attestationObject was not a CBOR map',
+      code: 'INVALID_ATTESTATION_OBJECT',
+    });
+  }
+  return toReturn;
 }
 
 export type AttestationFormat =
