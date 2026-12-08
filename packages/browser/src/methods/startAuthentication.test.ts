@@ -478,10 +478,11 @@ describe('Method: startAuthentication()', () => {
      * for more info.
      */
     await startAuthentication({
-      optionsJSON: { challenge: '1T6uHri4OAQ' },
+      optionsJSON: goodOpts1,
       overrideGetOptions: (opts) => {
         // @ts-ignore: specifically testing for the ability to do stuff like this
         opts.uiMode = 'immediate';
+        opts.publicKey!.allowCredentials = [];
         return opts;
       },
     });
@@ -490,6 +491,7 @@ describe('Method: startAuthentication()', () => {
 
     // @ts-ignore: specifically testing for the ability to do stuff like this
     assertEquals(args.uiMode, 'immediate');
+    assertEquals(args.publicKey!.allowCredentials?.length, 0);
   });
 });
 
