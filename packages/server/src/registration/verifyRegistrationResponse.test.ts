@@ -71,8 +71,8 @@ Deno.test('should verify FIDO U2F attestation', async () => {
 
 Deno.test('should verify Packed (EC2) attestation', async () => {
   const verification = await verifyRegistrationResponse({
-    response: attestationPacked,
-    expectedChallenge: attestationPackedChallenge,
+    response: attestationPackedSelf,
+    expectedChallenge: attestationPackedSelfChallenge,
     expectedOrigin: 'https://dev.dontneeda.pw',
     expectedRPID: 'dev.dontneeda.pw',
   });
@@ -1673,7 +1673,7 @@ const attestationFIDOU2FChallenge = isoBase64URL.fromUTF8String(
   'totallyUniqueValueEveryAttestation',
 );
 
-const attestationPacked: RegistrationResponseJSON = {
+const attestationPackedSelf: RegistrationResponseJSON = {
   id: 'bbb',
   rawId: 'bbb',
   response: {
@@ -1691,7 +1691,7 @@ const attestationPacked: RegistrationResponseJSON = {
   clientExtensionResults: {},
   type: 'public-key',
 };
-const attestationPackedChallenge = isoBase64URL.fromUTF8String(
+const attestationPackedSelfChallenge = isoBase64URL.fromUTF8String(
   's6PIbBnPPnrGNSBxNdtDrT7UrVYJK9HM',
 );
 
