@@ -20,14 +20,23 @@ export type StartAuthenticationOpts = Parameters<typeof startAuthentication>[0];
  * Begin authenticator "login" via WebAuthn assertion
  *
  * @param optionsJSON Output from **@simplewebauthn/server**'s `generateAuthenticationOptions()`
- * @param useBrowserAutofill (Optional) Initialize conditional UI to enable logging in via browser autofill prompts. Defaults to `false`.
- * @param verifyBrowserAutofillInput (Optional) Ensure a suitable `<input>` element is present when `useBrowserAutofill` is `true`. Defaults to `true`.
+ * @param useBrowserAutofill (Optional) Initialize conditional UI to enable logging in via browser
+ * autofill prompts. Defaults to `false`.
+ * @param verifyBrowserAutofillInput (Optional) Ensure a suitable `<input>` element is present when
+ * `useBrowserAutofill` is `true`. Defaults to `true`.
+ * @param overrideGetOptions (Optional) Specify a callback method that can modify the raw options
+ * that this method is about to pass into WebAuthn's `navigator.credentials.get()`. This can be
+ * used to support newer OS and/or browser-specific WebAuthn features that have not yet been added
+ * into the spec or into SimpleWebAuthn.
  */
 export async function startAuthentication(
   options: {
     optionsJSON: PublicKeyCredentialRequestOptionsJSON;
     useBrowserAutofill?: boolean;
     verifyBrowserAutofillInput?: boolean;
+    overrideGetOptions?: (
+      options: CredentialRequestOptions,
+    ) => CredentialRequestOptions;
   },
 ): Promise<AuthenticationResponseJSON> {
   // @ts-ignore: Intentionally check for old call structure to warn about improper API call
@@ -44,6 +53,7 @@ export async function startAuthentication(
     optionsJSON,
     useBrowserAutofill = false,
     verifyBrowserAutofillInput = true,
+    overrideGetOptions,
   } = options;
 
   if (!browserSupportsWebAuthn()) {
@@ -67,7 +77,7 @@ export async function startAuthentication(
   };
 
   // Prepare options for `.get()`
-  const getOptions: CredentialRequestOptions = {};
+  let getOptions: CredentialRequestOptions = {};
 
   /**
    * Set up the page to prompt the user to select a credential for authentication via the browser's
@@ -101,6 +111,10 @@ export async function startAuthentication(
   getOptions.publicKey = publicKey;
   // Set up the ability to cancel this request if the user attempts another
   getOptions.signal = WebAuthnAbortService.createNewAbortSignal();
+
+  if (overrideGetOptions) {
+    getOptions = overrideGetOptions(getOptions);
+  }
 
   // Wait for the user to complete assertion
   let credential;
