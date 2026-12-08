@@ -66,6 +66,7 @@ Deno.test(
 
     assertEquals(options.pubKeyCredParams, [
       { alg: -48, type: 'public-key' },
+      { alg: -35, type: 'public-key' },
       { alg: -8, type: 'public-key' },
       { alg: -7, type: 'public-key' },
       { alg: -257, type: 'public-key' },
@@ -84,6 +85,7 @@ Deno.test(
     });
 
     assertEquals(options.pubKeyCredParams, [
+      { alg: -35, type: 'public-key' },
       { alg: -8, type: 'public-key' },
       { alg: -7, type: 'public-key' },
       { alg: -257, type: 'public-key' },
