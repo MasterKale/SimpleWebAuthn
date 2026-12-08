@@ -1,6 +1,15 @@
 import { assertEquals, assertRejects } from '@std/assert';
+import { returnsNext, stub } from '@std/testing/mock';
 
 import { verifyRegistrationResponse } from '../verifyRegistrationResponse.ts';
+import type { RegistrationResponseJSON } from '../../types/index.ts';
+import {
+  _decodeAttestationObjectInternals,
+  decodeAttestationObject,
+} from '../../helpers/decodeAttestationObject.ts';
+import { isoBase64URL } from '../../helpers/iso/index.ts';
+import { COSEALG } from '../../helpers/cose.ts';
+import { SimpleWebAuthnError } from '../../errors/index.ts';
 
 Deno.test('should verify (broken) Packed response from Chrome virtual authenticator', async () => {
   /**
@@ -105,4 +114,54 @@ Deno.test(
       '1.3.6.1.4.1.45724.1.1.4',
     );
   },
+);
+
+Deno.test('should reject Packed self response when attestation statement alg does not match credential public key alg', async () => {
+  const attObj = decodeAttestationObject(
+    isoBase64URL.toBuffer(attestationPackedSelf.response.attestationObject),
+  );
+  // Getting loose with types to set a bad algorithm
+  (attObj.get('attStmt') as unknown as Map<string, unknown>).set('alg', COSEALG.RS256);
+
+  const mockDecodeAttestation = stub(
+    _decodeAttestationObjectInternals,
+    'stubThis',
+    returnsNext([attObj]),
+  );
+
+  await assertRejects(
+    () =>
+      verifyRegistrationResponse({
+        response: attestationPackedSelf,
+        expectedChallenge: attestationPackedSelfChallenge,
+        expectedOrigin: 'https://dev.dontneeda.pw',
+        expectedRPID: 'dev.dontneeda.pw',
+      }),
+    SimpleWebAuthnError,
+    'Attestation statement algorithm -257 was not the same as credential public key algorithm -7',
+  );
+
+  mockDecodeAttestation.restore();
+});
+
+const attestationPackedSelf: RegistrationResponseJSON = {
+  id: 'bbb',
+  rawId: 'bbb',
+  response: {
+    attestationObject: 'o2NmbXRmcGFja2VkZ2F0dFN0bXSiY2FsZyZjc2lnWEcwRQIhANvrPZMUFrl_rvlgR' +
+      'qz6lCPlF6B4y885FYUCCrhrzAYXAiAb4dQKXbP3IimsTTadkwXQlrRVdxzlbmPXt847-Oh6r2hhdXRoRGF0YVjhP' +
+      'dxHEOnAiLIp26idVjIguzn3Ipr_RlsKZWsa-5qK-KBFXsOO-a3OAAI1vMYKZIsLJfHwVQMAXQGE4WNXLCDWOCa2x' +
+      '8hpqk5dZy_xdc4wBd4UgCJ4M_JAHI7oJgDDVb8WUcKqRB_mzRxwCL9vdTl-ZKPXg3_-Zrt1Adgb7EnK9ivqaTOKM' +
+      'DqRrKsIObWYJaqpsSJtUKUBAgMmIAEhWCBKMVVaivqCBpqqAxMjuCo5jMeUdh3jDOC0EF4fLBNNTyJYILc7rqDDe' +
+      'X1pwCLrl3ZX7IThrtZNwKQVLQyfHiorqP-n',
+    clientDataJSON: 'eyJjaGFsbGVuZ2UiOiJjelpRU1dKQ2JsQlFibkpIVGxOQ2VFNWtkRVJ5VkRkVmNsWlpT' +
+      'a3M1U0UwIiwib3JpZ2luIjoiaHR0cHM6Ly9kZXYuZG9udG5lZWRhLnB3IiwidHlwZSI6IndlYmF1dGhuLmNyZWF0' +
+      'ZSJ9',
+    transports: [],
+  },
+  clientExtensionResults: {},
+  type: 'public-key',
+};
+const attestationPackedSelfChallenge = isoBase64URL.fromUTF8String(
+  's6PIbBnPPnrGNSBxNdtDrT7UrVYJK9HM',
 );
