@@ -231,7 +231,7 @@ Deno.test('should verify when crossOrigin is true and topOrigin is in expectedTo
   }
 });
 
-Deno.test('should throw when crossOrigin is true and topOrigin does not match expectedTopOrigin', async () => {
+Deno.test('should throw when crossOrigin is true and topOrigin does not match expectedTopOrigin (string)', async () => {
   const mockDecodeClientData = stub(
     _decodeClientDataJSONInternals,
     'stubThis',
@@ -258,6 +258,39 @@ Deno.test('should throw when crossOrigin is true and topOrigin does not match ex
         }),
       SimpleWebAuthnError,
       'Unexpected cross-origin response top origin of "https://evil.test", expected: https://top.origin.com',
+    );
+  } finally {
+    mockDecodeClientData.restore();
+  }
+});
+
+Deno.test('should throw when crossOrigin is true and topOrigin does not match expectedTopOrigin (array)', async () => {
+  const mockDecodeClientData = stub(
+    _decodeClientDataJSONInternals,
+    'stubThis',
+    returnsNext([
+      {
+        type: 'webauthn.create',
+        origin: 'https://dev.dontneeda.pw',
+        challenge: attestationNoneChallenge,
+        crossOrigin: true,
+        topOrigin: 'https://evil.test',
+      },
+    ]),
+  );
+
+  try {
+    await assertRejects(
+      () =>
+        verifyRegistrationResponse({
+          response: attestationNone,
+          expectedChallenge: attestationNoneChallenge,
+          expectedOrigin: 'https://dev.dontneeda.pw',
+          expectedRPID: 'dev.dontneeda.pw',
+          expectedTopOrigin: ['https://other.com', 'https://top.origin.com'],
+        }),
+      SimpleWebAuthnError,
+      'Unexpected cross-origin response top origin of "https://evil.test", expected one of: https://other.com, https://top.origin.com',
     );
   } finally {
     mockDecodeClientData.restore();
