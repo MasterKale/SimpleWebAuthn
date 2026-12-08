@@ -1,7 +1,8 @@
-import { assert, assertEquals } from '@std/assert';
+import { assert, assertEquals, assertThrows } from '@std/assert';
 
 import { decodeAttestationObject } from './decodeAttestationObject.ts';
-import { isoBase64URL } from './iso/index.ts';
+import { isoBase64URL, isoUint8Array } from './iso/index.ts';
+import { SimpleWebAuthnError } from '../errors/index.ts';
 
 Deno.test('should decode base64url-encoded indirect attestationObject', () => {
   const decoded = decodeAttestationObject(
@@ -54,4 +55,20 @@ Deno.test('should decode base64url-encoded direct attestationObject', () => {
   assert(decoded.get('attStmt').get('sig'));
   assert(decoded.get('attStmt').get('x5c'));
   assert(decoded.get('authData'));
+});
+
+Deno.test('should throw when attestationObject does not decode to a map', () => {
+  // {"fmt": "none", "attStmt": {}, "authData": h""}
+  const map = 'a363666d74646e6f6e656761747453746d74a068617574684461746140';
+  // Tag 999, and the "self-described CBOR" tag 55799
+  const tags = ['d903e7', 'd9d9f7'];
+
+  for (const tag of tags) {
+    const error = assertThrows(
+      () => decodeAttestationObject(isoUint8Array.fromHex(`${tag}${map}`)),
+      SimpleWebAuthnError,
+      'not a CBOR map',
+    );
+    assertEquals(error.code, 'INVALID_ATTESTATION_OBJECT');
+  }
 });
