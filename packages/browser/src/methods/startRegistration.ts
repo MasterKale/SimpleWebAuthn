@@ -19,12 +19,20 @@ export type StartRegistrationOpts = Parameters<typeof startRegistration>[0];
  * Begin authenticator "registration" via WebAuthn attestation
  *
  * @param optionsJSON Output from **@simplewebauthn/server**'s `generateRegistrationOptions()`
- * @param useAutoRegister (Optional) Try to silently create a passkey with the password manager that the user just signed in with. Defaults to `false`.
+ * @param useAutoRegister (Optional) Try to silently create a passkey with the password manager
+ * that the user just signed in with. Defaults to `false`.
+ * @param overrideCreateOptions (Optional) Specify a callback method that can modify the raw options
+ * that this method is about to pass into WebAuthn's `navigator.credentials.create()`. This can be
+ * used to support newer OS and/or browser-specific WebAuthn features that have not yet been added
+ * into the spec or into SimpleWebAuthn.
  */
 export async function startRegistration(
   options: {
     optionsJSON: PublicKeyCredentialCreationOptionsJSON;
     useAutoRegister?: boolean;
+    overrideCreateOptions?: (
+      options: CredentialCreationOptions,
+    ) => CredentialCreationOptions;
   },
 ): Promise<RegistrationResponseJSON> {
   // @ts-ignore: Intentionally check for old call structure to warn about improper API call
@@ -37,7 +45,7 @@ export async function startRegistration(
     options = { optionsJSON: options };
   }
 
-  const { optionsJSON, useAutoRegister = false } = options;
+  const { optionsJSON, useAutoRegister = false, overrideCreateOptions } = options;
 
   if (!browserSupportsWebAuthn()) {
     throw new Error('WebAuthn is not supported in this browser');
@@ -57,7 +65,7 @@ export async function startRegistration(
   };
 
   // Prepare options for `.create()`
-  const createOptions: CredentialCreationOptions = {};
+  let createOptions: CredentialCreationOptions = {};
 
   /**
    * Try to use conditional create to register a passkey for the user with the password manager
@@ -73,6 +81,10 @@ export async function startRegistration(
   createOptions.publicKey = publicKey;
   // Set up the ability to cancel this request if the user attempts another
   createOptions.signal = WebAuthnAbortService.createNewAbortSignal();
+
+  if (overrideCreateOptions) {
+    createOptions = overrideCreateOptions(createOptions);
+  }
 
   // Wait for the user to complete attestation
   let credential;
