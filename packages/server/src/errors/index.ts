@@ -29,6 +29,7 @@ export class PQCNotSupportedError extends SimpleWebAuthnError {
 export type SimpleWebAuthnErrorCode =
   | 'BAD_ARGUMENT'
   | 'CERTIFICATE_PATH_VERIFICATION_FAILED'
+  | 'INVALID_ATTESTATION_OBJECT'
   | 'INVALID_ATTESTATION_STATEMENT'
   | 'INVALID_X509_CERTIFICATE'
   | 'RUNTIME_NO_PQC_SUPPORT'
