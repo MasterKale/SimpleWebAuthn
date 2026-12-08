@@ -256,7 +256,7 @@ Deno.test('should throw when crossOrigin is true and topOrigin does not match ex
           expectedRPID: 'dev.dontneeda.pw',
           expectedTopOrigin: 'https://top.origin.com',
         }),
-      Error,
+      SimpleWebAuthnError,
       'Unexpected cross-origin response top origin of "https://evil.test", expected: https://top.origin.com',
     );
   } finally {
@@ -288,7 +288,7 @@ Deno.test('should throw when crossOrigin is true and topOrigin is set but expect
           expectedOrigin: 'https://dev.dontneeda.pw',
           expectedRPID: 'dev.dontneeda.pw',
         }),
-      Error,
+      SimpleWebAuthnError,
       'Detected cross-origin response from top origin of "https://top.origin.com"',
     );
   } finally {
@@ -320,7 +320,7 @@ Deno.test('should throw when topOrigin is set but crossOrigin is false', async (
           expectedOrigin: 'https://dev.dontneeda.pw',
           expectedRPID: 'dev.dontneeda.pw',
         }),
-      Error,
+      SimpleWebAuthnError,
       'within a non-cross-origin response',
     );
   } finally {
