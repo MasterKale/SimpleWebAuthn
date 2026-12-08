@@ -1,6 +1,6 @@
 import type { AttestationFormatVerifierOpts } from '../verifyRegistrationResponse.ts';
 
-import { isCOSEAlg } from '../../helpers/cose.ts';
+import { COSEKEYS, isCOSEAlg } from '../../helpers/cose.ts';
 import { convertCertBufferToPEM } from '../../helpers/convertCertBufferToPEM.ts';
 import { validateCertificatePath } from '../../helpers/validateCertificatePath.ts';
 import { getCertificateInfo } from '../../helpers/getCertificateInfo.ts';
@@ -9,6 +9,8 @@ import { isoUint8Array } from '../../helpers/iso/index.ts';
 import { validateExtFIDOGenCEAAGUID } from '../../helpers/validateExtFIDOGenCEAAGUID.ts';
 import { MetadataService } from '../../services/metadataService.ts';
 import { verifyAttestationWithMetadata } from '../../metadata/verifyAttestationWithMetadata.ts';
+import { SimpleWebAuthnError } from '../../errors/index.ts';
+import { decodeCredentialPublicKey } from '../../helpers/decodeCredentialPublicKey.ts';
 
 /**
  * Verify an attestation response with fmt 'packed'
@@ -160,6 +162,23 @@ export async function verifyAttestationPacked(
       hashAlgorithm: alg,
     });
   } else {
+    /**
+     * Validate that alg matches the algorithm of the credentialPublicKey in authenticatorData
+     *
+     * See https://www.w3.org/TR/webauthn-3/#sctn-packed-attestation > "Verification procedure"
+     * > "If x5c is not present, self attestation is in use."
+     */
+    const decodedPubKey = decodeCredentialPublicKey(credentialPublicKey);
+    const pubKeyAlg = decodedPubKey.get(COSEKEYS.alg);
+
+    if (alg !== pubKeyAlg) {
+      throw new SimpleWebAuthnError({
+        message:
+          `Attestation statement algorithm ${alg} was not the same as credential public key algorithm ${pubKeyAlg} (Packed|Self)`,
+        code: 'INVALID_ATTESTATION_STATEMENT',
+      });
+    }
+
     verified = await verifySignature({
       signature: sig,
       data: signatureBase,
