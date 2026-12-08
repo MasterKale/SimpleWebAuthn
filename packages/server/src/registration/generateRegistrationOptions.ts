@@ -29,15 +29,18 @@ const defaultAuthenticatorSelection: AuthenticatorSelectionCriteria = {
 
 /**
  * Generate the default array of public key algorithms to offer during registration. Defaults to
- * the most commonly-supported algorithms of EdDSA, ES256, and RS256. When the runtime supports
- * PQC algorithms, ML-DSA-44 is included as the most preferred algorithm.
+ * the most commonly-supported algorithms of ES384, EdDSA, ES256, and RS256.
+ *
+ * When the runtime supports PQC algorithms, ML-DSA-44 is included as the most preferred algorithm.
  */
 export function getDefaultSupportedAlgorithmIDs(): COSEALG[] {
+  const defaults: COSEALG[] = [COSEALG.ES384, COSEALG.EdDSA, COSEALG.ES256, COSEALG.RS256];
+
   if (SettingsService.runtimeSupportsPQC()) {
-    return [COSEALG.ML_DSA_44, COSEALG.EdDSA, COSEALG.ES256, COSEALG.RS256];
+    defaults.unshift(COSEALG.ML_DSA_44);
   }
 
-  return [COSEALG.EdDSA, COSEALG.ES256, COSEALG.RS256];
+  return defaults;
 }
 
 /**
