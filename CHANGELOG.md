@@ -1,5 +1,37 @@
 # Changelog
 
+## v14.2.0
+
+**Changes:**
+
+- **[server]** `generateRegistrationOptions()` now includes ES384 (ECDSA with P-384) in its default
+  list of supported public key algorithms, preferred over EdDSA, ES256, and RS256. ML-DSA-44 remains
+  the most preferred algorithm in runtimes that support PQC
+  ([#842](https://github.com/MasterKale/SimpleWebAuthn/pull/842))
+- **[browser]** `startRegistration()` and `startAuthentication()` have gained new
+  `overrideCreateOptions` and `overrideGetOptions` arguments, respectively, to modify the raw
+  options that these methods are preparing to pass to WebAuthn. These "escape hatches" make it
+  possible to use newer OS and browser passkey features, like Chrome's Immediate UI mode, that are
+  not yet part of the WebAuthn spec. See
+  https://simplewebauthn.dev/docs/advanced/browser/options-overrides for more info
+  ([#840](https://github.com/MasterKale/SimpleWebAuthn/pull/840))
+- **[server]** `verifyRegistrationResponse()` now checks `crossOrigin` and `topOrigin` like
+  `verifyAuthenticationResponse()` does, and accepts a similar, new `expectedTopOrigin` argument.
+  Cross-origin responses that report a `topOrigin` will be rejected unless it matches
+  `expectedTopOrigin`. See https://simplewebauthn.dev/docs/advanced/server/cross-origin-support for
+  more info ([#837](https://github.com/MasterKale/SimpleWebAuthn/pull/837))
+- **[server]** Certificate path validation now checks the Basic Constraints and Key Usage extensions
+  of every certificate in the chain ([#832](https://github.com/MasterKale/SimpleWebAuthn/pull/832))
+- **[server]** `"packed"` self attestation statement verification now checks that the statement's
+  `alg` matches the algorithm of the credential public key
+  ([#839](https://github.com/MasterKale/SimpleWebAuthn/pull/839))
+- **[server]** `verifyAuthenticationResponse()` will now raise a `SimpleWebAuthnError` when
+  `credential.counter` is not a number greater than or equal to `0`
+  ([#836](https://github.com/MasterKale/SimpleWebAuthn/pull/836))
+- **[server]** `verifyRegistrationResponse()` will now raise a `SimpleWebAuthnError` when
+  `attestationObject` is malformed CBOR
+  ([#841](https://github.com/MasterKale/SimpleWebAuthn/pull/841))
+
 ## v14.1.0
 
 **Changes:**
