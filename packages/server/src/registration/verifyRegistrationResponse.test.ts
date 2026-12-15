@@ -1661,11 +1661,57 @@ Deno.test(
   'should verify response with P-521 attestation cert public key',
   { ignore: denoEarlierThan('2.7.0') },
   async () => {
+    // Back up whatever certs were in place
+    const oldCerts = SettingsService.getRootCertificates({ identifier: 'packed' });
+
+    // Trust anchor for the response
+    SettingsService.setRootCertificates({
+      identifier: 'packed',
+      certificates: [
+        `-----BEGIN CERTIFICATE-----
+MIIFuzCCA6OgAwIBAgIUEXURlkfTs+dMU7A4s65xuzXdgvcwDQYJKoZIhvcNAQEN
+BQAwdDEqMCgGA1UEAwwhRmlkb250IEVudGVycHJpc2UgUm9vdCBDQSBSU0E0MDk2
+MRUwEwYDVQQKDAxKb2huIEJyYWRsZXkxIjAgBgNVBAsMGUF1dGhlbnRpY2F0b3Ig
+QXR0ZXN0YXRpb24xCzAJBgNVBAYTAkNBMB4XDTI2MTIwOTE4MjkxMloXDTM2MTIw
+NjE4MjkxMlowdDEqMCgGA1UEAwwhRmlkb250IEVudGVycHJpc2UgUm9vdCBDQSBS
+U0E0MDk2MRUwEwYDVQQKDAxKb2huIEJyYWRsZXkxIjAgBgNVBAsMGUF1dGhlbnRp
+Y2F0b3IgQXR0ZXN0YXRpb24xCzAJBgNVBAYTAkNBMIICIjANBgkqhkiG9w0BAQEF
+AAOCAg8AMIICCgKCAgEAusDTOCn/Kw0MDCcQO68lkaL2rMcTmNbiW7jUrcqh7GTK
+7xizSalXhdr/CeF8McOadER/0fT5txYvIVf2FgQkCIN3ldrxQJ1XdviewiUlj2/6
+cGS5cMK1uVGQ4B+HsQH8hSId+bg6vIiJVYpdlD9/8OhsAWtB751iB4tpVIj1GliG
+JW/qP/K99khtu6GcdpGO4V2l0bOBXA5GeaQ6PK0z3xlanWWn01djRc2juoVphoWs
+Gs6JKBWovMrJlx/1Vem6AqsdqFe/NM83FVPQWqMYOhgahAvDYVJ3LTHNMS1cH8CZ
+L0VlZa8x2njSECzmBpWfIyzzdQ5BBe61pWgPoXOrgM/u88bSkjRjJpwtUyzJG/qI
+ATOW+PUJb9BQPps0pkeFiwrATGiHXHu3PLUWnsDv8J6wl7e2abI5JNB2dFCSa82x
+9FJcHR8D6LIVwI/T6Ud2Q7Gb8gK3Ii7woSbNsT6kyu6Yncgabgzk+EPtowPJ2NYm
+kgpInYMxsjJHy0IlI1MgQ9/kActOW8AJnLLjFXjrXHcOzbkk7d5OYm0IJco9rEEj
+BdICc/Q20bqLfI/jXrxOtpC/ieFc6FcxEhQV1TKslxBCjt0tD6l53QIFBvaJpPvH
+6Qk2Bm6GhVay3eBy+frnjHzYFBWFyvIlJF5iKMjQf/cppdS53tlOCL8nzCaITTsC
+AwEAAaNFMEMwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAQYwHQYD
+VR0OBBYEFJPDsUwtdwcYyXX/32QWX0T4qokUMA0GCSqGSIb3DQEBDQUAA4ICAQCF
+fdIDPRQKpYKskW8mgIMg4j6X8E+1VK6ZMYH0wuqWDsxJmfDmy+41O5OoJ90BQzQu
+ojiSxRDlYLDHfZ5JmVnjzf5p+icnpnTcdSOlS3ocvFnm/cl9+G45ox4E2IXCHiOB
+kLN4HXryK18PCP9qYFP0qijXBU1ethmEWpkXSs0zdazedoDAO7+L32hfWqQk/6N/
+g0NkeKKpcWzEaHaNazaKltBADOd0PtLSvwwi2NHtdv07dn7e+Hv3C2C8t3gpfYd0
+6i/7agXbAe6KMX+Pl9PTms93IvPjvEJ8zKqOiv1mLzL3uCKch+AKBG/q/PrQ2WNZ
+vJBR5BZLdFbI2GkFDqtWKaLwSSHVYZUcfqmjqvaGyodG8QY3SGG/fEqk4PEpapbN
+GPfJ9uHJjlUzNR/f0Dkx2mvKJRJYZzPnvieeBtF6svs5QAffP+TTvtkwBvCcxsTY
+wbrdaCoj9o5+zXPBWizoslIaji2GpAd2LBTAfz6i5nnfieo9pRtO/x0/uo6hNLB1
+OY6RX4RK47UJFLI20zqljSwhqL3paB+JPT0fKsZO1ey7J23O67oBbv2/HhYd9V+m
+fQx7ZOJA+ahv2c38JgD5H85p856yIFywzMn/6bvXhzjH63ZXUfSXQ0S9YrXIPD/p
+63YnA4DXuIVaG0+xYHtrXD2WkTAMod4DwkERws2GSA==
+-----END CERTIFICATE-----`,
+      ],
+    });
+
     using _fakedNow = new FakeTime(new Date('2026-12-14T20:40:42.989Z'));
 
     const verification = await verifyP521Attestation();
 
     assert(verification.verified);
+
+    // Restore whatever certs were in place
+    SettingsService.setRootCertificates({ identifier: 'packed', certificates: oldCerts });
   },
 );
 
