@@ -1,9 +1,8 @@
 import { assertEquals, assertRejects } from '@std/assert';
 import { FakeTime } from '@std/testing/time';
 import { assertSpyCallArgs, assertSpyCalls, stub } from '@std/testing/mock';
-import { lessThan, parse } from '@std/semver';
 
-import { FIDO_Conformance_Fake_Root } from '../../helpers/tests/index.ts';
+import { denoEarlierThan, FIDO_Conformance_Fake_Root } from '../../helpers/tests/index.ts';
 import { _fetchInternals } from '../../helpers/fetch.ts';
 import { SettingsService } from '../../services/settingsService.ts';
 import { verifyRegistrationResponse } from '../verifyRegistrationResponse.ts';
@@ -101,7 +100,7 @@ Deno.test({
    *
    * https://github.com/denoland/deno/blob/v2.1/ext/crypto/00_crypto.js#L1318-L1326
    */
-  ignore: lessThan(parse(Deno.version.deno), parse('2.2.0')),
+  ignore: denoEarlierThan('2.2.0'),
 }, async () => {
   SettingsService.setRootCertificates({
     identifier: 'android-key',

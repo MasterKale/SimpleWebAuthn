@@ -1,6 +1,6 @@
-import { greaterOrEqual, parse } from '@std/semver';
+import { greaterOrEqual, lessThan, parse } from '@std/semver';
 
-export const denoSupportsPQC = greaterOrEqual(parse(Deno.version.deno), parse('2.8.2'));
+export const denoSupportsPQC = denoAtLeast('2.8.2');
 
 /**
  * A fake root cert from FIDO Conformance testing. This is the final cert in the x5c of an
@@ -26,3 +26,21 @@ ADBFAiEAsW8uQC+0es5tOY3w/T7IshPj3o//B5IQRsHq8IlZKH0CIG75Q6isJ4tw
 XhaLE4b0TkuLadd7i4zarqZsoaSWXy75
 -----END CERTIFICATE-----
 `;
+
+/**
+ * Check that the current Deno runtime is before the specified semver version
+ */
+export function denoEarlierThan(version: string): boolean {
+  const denoVersion = parse(Deno.version.deno);
+  const toCompare = parse(version);
+  return lessThan(denoVersion, toCompare);
+}
+
+/**
+ * Check that the current Deno runtime is at least the specified semver version
+ */
+export function denoAtLeast(version: string): boolean {
+  const denoVersion = parse(Deno.version.deno);
+  const toCompare = parse(version);
+  return greaterOrEqual(denoVersion, toCompare);
+}
