@@ -18,7 +18,11 @@ import { _verifySignatureInternals } from '../helpers/verifySignature.ts';
 import { toHash } from '../helpers/toHash.ts';
 import { isoBase64URL, isoUint8Array } from '../helpers/iso/index.ts';
 import { COSEALG, COSEKEYS } from '../helpers/cose.ts';
-import { denoSupportsPQC, FIDO_Conformance_Fake_Root } from '../helpers/tests/index.ts';
+import {
+  denoEarlierThan,
+  denoSupportsPQC,
+  FIDO_Conformance_Fake_Root,
+} from '../helpers/tests/index.ts';
 import { SettingsService } from '../services/settingsService.ts';
 import { MetadataService } from '../services/metadataService.ts';
 import { ConvenienceMetadataService } from '../services/convenienceMetadataService.ts';
@@ -1651,6 +1655,45 @@ Deno.test('should raise on trailing slash in origin for expectedOrigin', async (
 
   assert(error.message.includes('Remove the trailing "/"'), 'did not include remediation');
 });
+
+Deno.test(
+  'should verify response with P-521 attestation cert public key',
+  { ignore: denoEarlierThan('2.7.0') },
+  async () => {
+    using _fakedNow = new FakeTime(new Date('2026-12-14T20:40:42.989Z'));
+
+    const verification = await verifyRegistrationResponse({
+      response: {
+        id: 'ZYc2CzRyI_lrl6uaLhpb3SfPZXvbhN40BfBQYSYJ6w4',
+        rawId: 'ZYc2CzRyI_lrl6uaLhpb3SfPZXvbhN40BfBQYSYJ6w4',
+        response: {
+          attestationObject:
+            'o2NmbXRmcGFja2VkZ2F0dFN0bXSjY2FsZzgjY3NpZ1iLMIGIAkIBOT0gx7NJYZy6yCA73Zw1lbXFi-BzEjTQBTOianyce-OWGXA1KBvMdERy9rJVEvPyyBCdc-9aUdtD0tce8yk3gqUCQgEfie6pDUGeQmwieXxpBNPvtkCHkBVhU6PHGlr_4OG9qExct0-7xVxt47nCAOcyUfogQlNkDq_47mWX98oHvHTiDWN4NWOBWQQoMIIEJDCCAgygAwIBAgIQHblD45jA6XfB1PTiOQZUcTANBgkqhkiG9w0BAQ0FADB0MSowKAYDVQQDDCFGaWRvbnQgRW50ZXJwcmlzZSBSb290IENBIFJTQTQwOTYxFTATBgNVBAoMDEpvaG4gQnJhZGxleTEiMCAGA1UECwwZQXV0aGVudGljYXRvciBBdHRlc3RhdGlvbjELMAkGA1UEBhMCQ0EwHhcNMjYwMTAxMDAwMDAwWhcNNDYwMTAxMDAwMDAwWjBrMQswCQYDVQQGEwJDQTEPMA0GA1UECgwGRklET250MSIwIAYDVQQLDBlBdXRoZW50aWNhdG9yIEF0dGVzdGF0aW9uMScwJQYDVQQDDB5GSURPbnQgUC01MjEgQmF0Y2ggQXR0ZXN0YXRpb24wgZswEAYHKoZIzj0CAQYFK4EEACMDgYYABAHQXTmanY_NVsuMFdOGLxAhJtRDfbtA69JWuCjNsBD2NcapcgbUrtq1B_GsNVN5jL7HeWgcqZ_M_ofWVoYiT2NGgwFHvCvlWZb7DD2hBTrgF68kuoNVWI0h0zwrKPhPLRh_7o19egY9pzt4sESGD8YWsnVM4TYAfPrp9KwNPTVItI86F6NDMEEwDAYDVR0TAQH_BAIwADAOBgNVHQ8BAf8EBAMCB4AwIQYLKwYBBAGC5RwBAQQEEgQQ3q2-7wAAAAAAAN6tvu8AADANBgkqhkiG9w0BAQ0FAAOCAgEAsDmCgpp9sHMQZ0b3TgMDoH84PStOjbwu8jUBBzHwuJlbgvd3yRCCcbDV8Kkv6RsWt2t7_tt05pRGpgI9dua5dS8HxHkurK4b3oosXuHt1GULO6ZdM-vvFbMaMZKFcgTdctzflZJsRg4E-oL_xT747aP3Vq2VzpdikQdQqoEFSAhjsxBQoHixPu0L_nKgnUJY6AyqRo-i_2Y0Pp5FqvKFNz5NiAUyqixfUybCNnhPGXwU-YbLqwaWbD5fteC5dy___iRaPw5xJLXX_ByawdkUP2PwvLBFx-CXhT3JH7a1Xg-xZJztPwmsed4TDCGi93X1DbFNmQSiI06A6lBYQLXIYziPFlmAiqispLo48dK1v59IfO_25qFOEDmtb-XHYgfR19r9p0-1jfAoRVmrEBP7-a38kZsiO0eo4BRTAmxd6I_BzlrthkUs1KQ1fUJS9hz34EtvMuug87-IbzPMBgFddQlmLxboAFK4gOP6q7geRJTxh1Xfe_mDc0BhYPBqbzZMocruWnoA3ox56IPLxTojNFPNOP4UXMeLdlvXFJgtbDU-Ni9BnLYcPhG0zX98XZvs-Ukao3i1z6_JexBR6DFThZpKqul8i2_FKQqlST1CQBbyQMAHyknWnSogV1D4j2dsMqJ0kFtjTiusAPV14URRK_yNGROzbMxU2wKqaLN34uNoYXV0aERhdGFY0yx3osFfbD21GxqNNWHYuylysrNt4cQvP6fS-rkSjvdSxQAAAAferb7vAAAAAAAA3q2-7wAAACBlhzYLNHIj-WuXq5ouGlvdJ89le9uE3jQF8FBhJgnrDqUBAgM4IiACIVgwsN3lAtaeHoLb3_EqkZA-gDSA-aARqTcB5Nfme8JG4gCkqvMisRDJP0tYKiv9ikz1IlgwuTS2y-jOnQhXK12jLT-24YecrAp_OlHa6gYVUmD0oV15iuoQd9gh3roQGhVU1Vo7oWtjcmVkUHJvdGVjdAI',
+          clientDataJSON:
+            'eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiei1ITkdnZHkzV2w1MExPZVprLVY4N1hnaV9GWi1kX1VFSXVJWGxkNnpFMCIsIm9yaWdpbiI6Imh0dHBzOi8vdG9vbHMucGFzc2tleXMuZGV2IiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ',
+          transports: [
+            'usb',
+          ],
+          publicKeyAlgorithm: -35,
+          authenticatorData:
+            'LHeiwV9sPbUbGo01Ydi7KXKys23hxC8_p9L6uRKO91LFAAAAB96tvu8AAAAAAADerb7vAAAAIGWHNgs0ciP5a5ermi4aW90nz2V724TeNAXwUGEmCesOpQECAzgiIAIhWDCw3eUC1p4egtvf8SqRkD6ANID5oBGpNwHk1-Z7wkbiAKSq8yKxEMk_S1gqK_2KTPUiWDC5NLbL6M6dCFcrXaMtP7bhh5ysCn86UdrqBhVSYPShXXmK6hB32CHeuhAaFVTVWjuha2NyZWRQcm90ZWN0Ag',
+        },
+        type: 'public-key',
+        clientExtensionResults: {
+          credProps: {
+            rk: true,
+          },
+        },
+        authenticatorAttachment: 'cross-platform',
+      },
+      expectedChallenge: 'z-HNGgdy3Wl50LOeZk-V87Xgi_FZ-d_UEIuIXld6zE0',
+      expectedOrigin: 'https://tools.passkeys.dev',
+      expectedRPID: 'tools.passkeys.dev',
+    });
+
+    assert(verification.verified);
+  },
+);
 
 /**
  * Various Attestations Below
