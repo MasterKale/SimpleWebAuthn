@@ -89,15 +89,18 @@ export async function verifyEC2(opts: {
     const toReturn = await WebCrypto.subtle.verify(verifyAlgorithm, key, signature, data);
     return toReturn;
   } catch (err) {
+    const message: string[] = [
+      `Could not verify ECDSA signature using curve ${keyAlgorithm.namedCurve} and ${subtleAlg}.`,
+    ];
+
     if (err instanceof TypeError) {
-      throw new SimpleWebAuthnError({
-        message:
-          `Could not verify ECDSA signature using curve ${keyAlgorithm.namedCurve} and ${subtleAlg}. The runtime may not support this curve or hash algorithm.`,
-        code: 'SIGNATURE_VERIFICATION_FAILED',
-        cause: err as Error,
-      });
+      message.push('The runtime may not support this curve or hash algorithm.');
     }
 
-    throw err;
+    throw new SimpleWebAuthnError({
+      message: message.join(' '),
+      code: 'SIGNATURE_VERIFICATION_FAILED',
+      cause: err as Error,
+    });
   }
 }
