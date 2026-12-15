@@ -5,6 +5,7 @@ import { isoBase64URL } from '../index.ts';
 import type { SubtleCryptoCrv } from './structs.ts';
 import { getWebCrypto } from './getWebCrypto.ts';
 import type { Uint8Array_ } from '../../../types/index.ts';
+import { SimpleWebAuthnError } from '../../../errors/index.ts';
 
 /**
  * Verify a signature using an EC2 public key
@@ -84,5 +85,19 @@ export async function verifyEC2(opts: {
     hash: { name: subtleAlg },
   };
 
-  return WebCrypto.subtle.verify(verifyAlgorithm, key, signature, data);
+  try {
+    const toReturn = await WebCrypto.subtle.verify(verifyAlgorithm, key, signature, data);
+    return toReturn;
+  } catch (err) {
+    if (err instanceof TypeError) {
+      throw new SimpleWebAuthnError({
+        message:
+          `Could not verify ECDSA signature using curve ${keyAlgorithm.namedCurve} and ${subtleAlg}. The runtime may not support this curve or hash algorithm.`,
+        code: 'SIGNATURE_VERIFICATION_FAILED',
+        cause: err as Error,
+      });
+    }
+
+    throw err;
+  }
 }
