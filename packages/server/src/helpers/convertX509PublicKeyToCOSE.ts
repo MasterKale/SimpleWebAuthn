@@ -1,6 +1,12 @@
 import { AsnParser } from '@peculiar/asn1-schema';
 import { Certificate } from '@peculiar/asn1-x509';
-import { ECParameters, id_ecPublicKey, id_secp256r1, id_secp384r1 } from '@peculiar/asn1-ecc';
+import {
+  ECParameters,
+  id_ecPublicKey,
+  id_secp256r1,
+  id_secp384r1,
+  id_secp521r1,
+} from '@peculiar/asn1-ecc';
 import { id_ml_dsa_44, id_ml_dsa_65, id_ml_dsa_87 } from '@peculiar/asn1-x509-post-quantum';
 import { id_rsaEncryption, RSAPublicKey } from '@peculiar/asn1-rsa';
 
@@ -35,6 +41,11 @@ export function convertX509PublicKeyToCOSE(
   if (publicKeyAlgorithmID === id_ecPublicKey) {
     /**
      * EC2 Public Key
+     *
+     * Note to self: X.509 certificate public keys are "underspecified" (relative to COSE-defined
+     * public keys) in that they don't specify a hashing algorithm, including for ECDSA. I'm
+     * following a "fully-specified" pattern below where I assume the hashing algorithm is using the
+     * same strength as the specified curve, as with something like ESP256, ESP384, etc...
      */
     if (!subjectPublicKeyInfo.algorithm.parameters) {
       throw new Error('Certificate public key was missing parameters (EC2)');
@@ -50,11 +61,14 @@ export function convertX509PublicKeyToCOSE(
     const { namedCurve } = ecParameters;
 
     if (namedCurve === id_secp256r1) {
-      alg = COSEALG.ES256;
       crv = COSECRV.P256;
+      alg = COSEALG.ES256;
     } else if (namedCurve === id_secp384r1) {
-      alg = COSEALG.ES384;
       crv = COSECRV.P384;
+      alg = COSEALG.ES384;
+    } else if (namedCurve === id_secp521r1) {
+      crv = COSECRV.P521;
+      alg = COSEALG.ES512;
     } else {
       throw new Error(
         `Certificate public key contained unexpected namedCurve ${namedCurve} (EC2)`,
