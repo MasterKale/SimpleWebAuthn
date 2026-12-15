@@ -2,7 +2,7 @@
 
 ## v14.2.1
 
-- **[server]** `generateRegistrationOptions()` now supports attestation statements containing
+- **[server]** `verifyRegistrationResponse()` now supports attestation statements containing
   certificates with ECDSA public keys using curve P-521
   ([#846](https://github.com/MasterKale/SimpleWebAuthn/pull/846))
 
