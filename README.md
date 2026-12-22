@@ -9,7 +9,6 @@
 - [Documentation](#documentation)
 - [Sponsors](#sponsors)
 - [Example](#example)
-- [Contributions](#contributions)
 - [Development](#development)
 
 ## Overview
@@ -77,17 +76,6 @@ For a practical guide to implementing these libraries, take a look at the
 [example project](https://github.com/MasterKale/SimpleWebAuthn/tree/master/example). It includes a
 single-file Express server and a few HTML files that, combined with the packages in this repo, are
 close to all it takes to get up and running with WebAuthn.
-
-## Contributions
-
-The SimpleWebAuthn project is not currently open to external contributions.
-
-Please [submit an Issue](https://github.com/MasterKale/SimpleWebAuthn/issues/new/choose) and fill
-out the provided template with as much information as possible if you have found a bug in need of
-fixing.
-
-You can also [submit an Issue](https://github.com/MasterKale/SimpleWebAuthn/issues/new/choose) to
-request new features, or to suggest changes to existing features.
 
 ## Development
 
