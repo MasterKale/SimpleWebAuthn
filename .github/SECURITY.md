@@ -11,8 +11,9 @@ GitHub's private vulnerability reporting mechanism. Please instead
 [submit a public Issue](https://github.com/MasterKale/SimpleWebAuthn/issues/new/choose) and fill out
 the provided template with as much information as possible. All SimpleWebAuthn issues are public.
 
-Pull requests are not currently accepted (see [CONTRIBUTING.md](./CONTRIBUTING.md)), including for
-security fixes.
+Pull requests are not currently accepted (see
+[Contributing](https://github.com/MasterKale/SimpleWebAuthn?tab=contributing-ov-file)), including
+for security fixes.
 
 Issue reporters will not be credited in commits, release notes, or the CHANGELOG.
 
