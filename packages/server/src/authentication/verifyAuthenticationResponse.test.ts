@@ -204,6 +204,22 @@ Deno.test('should throw error if credential.counter is negative', async () => {
   );
 });
 
+Deno.test('should throw error if credential.counter is literally NaN', async () => {
+  await assertRejects(
+    () =>
+      verifyAuthenticationResponse({
+        response: assertionResponse,
+        expectedChallenge: assertionChallenge,
+        expectedOrigin: assertionOrigin,
+        expectedRPID: 'dev.dontneeda.pw',
+        credential: { ...credential, counter: NaN },
+        requireUserVerification: false,
+      }),
+    SimpleWebAuthnError,
+    'credential.counter was not a number',
+  );
+});
+
 Deno.test('should throw error if assertion RP ID is unexpected value', async () => {
   const mockParseAuthData = stub(
     _parseAuthenticatorDataInternals,
