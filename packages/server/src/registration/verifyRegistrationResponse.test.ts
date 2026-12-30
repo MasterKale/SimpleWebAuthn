@@ -72,6 +72,7 @@ Deno.test('should verify FIDO U2F attestation', async () => {
     'https://dev.dontneeda.pw',
   );
   assertEquals(verification.registrationInfo?.rpID, 'dev.dontneeda.pw');
+  assertEquals(verification.registrationInfo?.credentialPublicKeyAlgorithm, -7);
 });
 
 Deno.test('should verify Packed (EC2) attestation', async () => {
@@ -95,6 +96,7 @@ Deno.test('should verify Packed (EC2) attestation', async () => {
     verification.registrationInfo?.credential.id,
     'AYThY1csINY4JrbHyGmqTl1nL_F1zjAF3hSAIngz8kAcjugmAMNVvxZRwqpEH-bNHHAIv291OX5ko9eDf_5mu3UB2BvsScr2K-ppM4owOpGsqwg5tZglqqmxIm1Q',
   );
+  assertEquals(verification.registrationInfo?.credentialPublicKeyAlgorithm, -7);
 });
 
 Deno.test('should verify Packed (X5C) attestation', async () => {
@@ -870,6 +872,7 @@ Deno.test('should validate TPM RSA response (SHA256)', async () => {
     'https://dev.dontneeda.pw',
   );
   assertEquals(verification.registrationInfo?.rpID, 'dev.dontneeda.pw');
+  assertEquals(verification.registrationInfo?.credentialPublicKeyAlgorithm, -257);
 
   mockDate.restore();
 });
@@ -1382,6 +1385,7 @@ Deno.test('should verify Packed attestation with RSA-PSS SHA-384 public key', as
   });
 
   assert(verification.verified);
+  assertEquals(verification.registrationInfo?.credentialPublicKeyAlgorithm, -38);
 });
 
 Deno.test('should enforce CTS check by default', async () => {
@@ -1471,6 +1475,7 @@ Deno.test('should verify ML-DSA-44 registration response', async () => {
     // Test happy path
     const verification = await verifyRegistrationResponse(options);
     assert(verification.verified);
+    assertEquals(verification.registrationInfo?.credentialPublicKeyAlgorithm, -48);
   } else {
     // Test no-PQC path
     const error = await assertRejects(
@@ -1508,6 +1513,7 @@ Deno.test('should verify ML-DSA-65 registration response', async () => {
     // Test happy path
     const verification = await verifyRegistrationResponse(options);
     assert(verification.verified);
+    assertEquals(verification.registrationInfo?.credentialPublicKeyAlgorithm, -49);
   } else {
     // Test no-PQC path
     const error = await assertRejects(
@@ -1545,6 +1551,7 @@ Deno.test('should verify ML-DSA-87 registration response', async () => {
     // Test happy path
     const verification = await verifyRegistrationResponse(options);
     assert(verification.verified);
+    assertEquals(verification.registrationInfo?.credentialPublicKeyAlgorithm, -50);
   } else {
     // Test no-PQC path
     const error = await assertRejects(
