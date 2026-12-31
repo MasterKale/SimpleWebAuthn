@@ -298,6 +298,7 @@ export async function verifyRegistrationResponse(
         counter,
         transports: response.response.transports,
       },
+      credentialPublicKeyAlgorithm: pubKeyAlg,
       attestationObject,
       userVerified: flags.uv,
       credentialDeviceType,
@@ -325,6 +326,8 @@ export async function verifyRegistrationResponse(
  * @param registrationInfo.credentialPublicKey The credential's public key
  * @param registrationInfo.credentialID The credential's credential ID for the public key above
  * @param registrationInfo.credentialType The type of the credential returned by the browser
+ * @param registrationInfo.credentialPublicKeyAlgorithm The numeric COSE algorithm identifier of the
+ * public key's algorithm. This will be one of the values specified in `supportedAlgorithmIDs`
  * @param registrationInfo.userVerified Whether the user was uniquely identified during attestation
  * @param registrationInfo.attestationObject The raw `response.attestationObject` Buffer returned by
  * the authenticator
@@ -350,6 +353,7 @@ export type VerifiedRegistrationResponse = {
     passkeyProviderMetadata?: ProviderMetadata;
     credential: WebAuthnCredential;
     credentialType: 'public-key';
+    credentialPublicKeyAlgorithm: number;
     attestationObject: Uint8Array_;
     userVerified: boolean;
     credentialDeviceType: CredentialDeviceType;
