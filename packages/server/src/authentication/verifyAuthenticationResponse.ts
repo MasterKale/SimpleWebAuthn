@@ -5,6 +5,7 @@ import type {
   UserVerificationRequirement,
   WebAuthnCredential,
 } from '../types/index.ts';
+import { matchExpectedChallenge } from '../helpers/matchExpectedChallenge.ts';
 import { decodeClientDataJSON } from '../helpers/decodeClientDataJSON.ts';
 import { toHash } from '../helpers/toHash.ts';
 import { verifySignature } from '../helpers/verifySignature.ts';
@@ -116,17 +117,7 @@ export async function verifyAuthenticationResponse(
   }
 
   // Ensure the device provided the challenge we gave it
-  if (typeof expectedChallenge === 'function') {
-    if (!(await expectedChallenge(challenge))) {
-      throw new Error(
-        `Custom challenge verifier returned false for registration response challenge "${challenge}"`,
-      );
-    }
-  } else if (challenge !== expectedChallenge) {
-    throw new Error(
-      `Unexpected authentication response challenge "${challenge}", expected "${expectedChallenge}"`,
-    );
-  }
+  await matchExpectedChallenge(challenge, expectedChallenge);
 
   // Check that the authentication response is within an expected iframe
   verifyTopOrigin({ crossOrigin, topOrigin, expectedTopOrigin });

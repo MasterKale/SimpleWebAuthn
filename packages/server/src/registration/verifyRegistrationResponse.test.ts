@@ -416,9 +416,26 @@ Deno.test('should throw when response challenge is not expected value', async ()
         expectedOrigin: 'https://dev.dontneeda.pw',
         expectedRPID: 'dev.dontneeda.pw',
       }),
-    Error,
-    'registration response challenge',
+    SimpleWebAuthnError,
+    'response challenge',
   );
+});
+
+Deno.test('should throw when expectedChallenge is not a valid value', async () => {
+  await Promise.all([null, undefined, ''].map((badExpectedChallenge) =>
+    assertRejects(
+      () =>
+        verifyRegistrationResponse({
+          response: attestationNone,
+          expectedChallenge: badExpectedChallenge as unknown as string,
+          expectedOrigin: 'https://dev.dontneeda.pw',
+          expectedRPID: 'dev.dontneeda.pw',
+        }),
+      SimpleWebAuthnError,
+      'expectedChallenge must be a non-empty string or a function',
+      `Bad challenge: \`${badExpectedChallenge}\``,
+    )
+  ));
 });
 
 Deno.test('should throw when response origin is not expected value', async () => {

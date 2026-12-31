@@ -11,6 +11,7 @@ import {
   decodeAttestationObject,
 } from '../helpers/decodeAttestationObject.ts';
 import type { AuthenticationExtensionsAuthenticatorOutputs } from '../helpers/decodeAuthenticatorExtensions.ts';
+import { matchExpectedChallenge } from '../helpers/matchExpectedChallenge.ts';
 import { decodeClientDataJSON } from '../helpers/decodeClientDataJSON.ts';
 import { parseAuthenticatorData } from '../helpers/parseAuthenticatorData.ts';
 import { toHash } from '../helpers/toHash.ts';
@@ -126,17 +127,7 @@ export async function verifyRegistrationResponse(
   }
 
   // Ensure the device provided the challenge we gave it
-  if (typeof expectedChallenge === 'function') {
-    if (!(await expectedChallenge(challenge))) {
-      throw new Error(
-        `Custom challenge verifier returned false for registration response challenge "${challenge}"`,
-      );
-    }
-  } else if (challenge !== expectedChallenge) {
-    throw new Error(
-      `Unexpected registration response challenge "${challenge}", expected "${expectedChallenge}"`,
-    );
-  }
+  await matchExpectedChallenge(challenge, expectedChallenge);
 
   // Check that the registration response is within an expected iframe
   verifyTopOrigin({ crossOrigin, topOrigin, expectedTopOrigin });
