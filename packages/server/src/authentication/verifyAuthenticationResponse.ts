@@ -226,7 +226,7 @@ export async function verifyAuthenticationResponse(
    * Not validating that this is indeed a number can lead to incorrect evaluation of the counter
    * check below due to how JavaScript compares numbers to non-numeric values.
    */
-  if (typeof credential.counter !== 'number' || credential.counter < 0) {
+  if (!Number.isFinite(credential.counter) || credential.counter < 0) {
     throw new SimpleWebAuthnError({
       message:
         `credential.counter was not a number greater than or equal to 0 (value: ${credential.counter})`,
