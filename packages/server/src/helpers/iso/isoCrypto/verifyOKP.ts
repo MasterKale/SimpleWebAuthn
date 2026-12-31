@@ -1,4 +1,4 @@
-import { COSECRV, COSEKEYS, type COSEPublicKeyOKP, isCOSEAlg } from '../../cose.ts';
+import { COSEALG, COSECRV, COSEKEYS, type COSEPublicKeyOKP, isCOSEAlg } from '../../cose.ts';
 import { isoBase64URL } from '../../index.ts';
 import type { SubtleCryptoCrv } from './structs.ts';
 import { importJWKKey } from './importJWKKey.ts';
@@ -32,6 +32,10 @@ export async function verifyOKP(opts: {
 
   if (!x) {
     throw new Error('Public key was missing x (OKP)');
+  }
+
+  if (alg !== COSEALG.EdDSA) {
+    throw new Error(`Unexpected COSE alg value of ${alg} (OKP)`);
   }
 
   // Pulled key import steps from here:
